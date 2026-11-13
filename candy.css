@@ -41,7 +41,7 @@ h1 {
   flex: 1;
   padding: 20px;
   background-color: #999999;
-  background: linear-gradient(90deg, #2e479e, #808080, #62a89d, #80d48ed3)
+  background: linear-gradient(90deg, #426bff, #290972, #016858, #0d5c1ad3)
 }
 
 .scrolling-bar {
@@ -87,7 +87,7 @@ text-shadow: 0 0 20px#ffffff;
   color: #ffffff;
   text-align: center;
   text-decoration: none;
-  border: 2px solid #5eff00;
+  border: 2px solid #8c00ff;
   box-sizing: border-box;
 
   flex: none;

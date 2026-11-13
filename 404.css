@@ -1,0 +1,32 @@
+body {
+  font-family: Arial, sans-serif;
+  background-image: url("/images/sadsatan.jpg");
+  background-size: 100%;
+  margin: 0;
+}
+section {
+  max-width: 3000px;
+  margin: 60px auto;
+  background: white;
+  padding: 24px;
+  border-radius: 0px;
+  background-image: url(/images/satansad.jpg);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+h1 {
+  color: #cc0000f5;
+}
+button {
+  background:#520000;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:4px;
+}
+.centered {
+    text-align: center;
+}
+p {
+    color: #ff0000;
+}

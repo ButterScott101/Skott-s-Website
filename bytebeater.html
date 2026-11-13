@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>bytebeat@archlinux</title>
+<style>
+:root{--bg:#0c0c0c;--fg:#d0d0d0;--dim:#6b6b6b;--blue:#1793d1;--green:#5fd75f;--red:#ff6060;--yel:#e5c07b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{height:100%;margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:15px/1.45 "DejaVu Sans Mono","Liberation Mono",Menlo,Consolas,monospace}
+#term{flex:1;overflow-y:auto;padding:12px 14px 6px;word-break:break-all}
+.ln{white-space:pre-wrap}
+.logo{white-space:pre;color:var(--blue);font-size:13px;line-height:1.3;margin:4px 0 8px;overflow-x:auto}
+.uh{color:var(--blue)}
+.err{color:var(--red)}.ok{color:var(--green)}.dim{color:var(--dim)}
+.pre{cursor:pointer;padding:1px 0}
+.pre:hover,.pre:focus{background:#1b1b1b;outline:none}
+.pre .n{color:var(--yel)}.pre .c{color:var(--green)}
+#pr{display:flex;gap:.6ch;align-items:baseline}
+#pr .ps{white-space:nowrap}
+#in{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--blue);caret-shape:block}
+@media (max-width:600px){#in{font-size:16px}}
+#bar{border-top:1px solid #222;padding:6px 14px 8px;background:#101010}
+#scope{display:block;width:100%;height:44px}
+#stat{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#stat b{color:var(--blue);font-weight:normal}
+::selection{background:var(--blue);color:#000}
+</style>
+</head>
+<body>
+<div id="term">
+  <div id="log"></div>
+  <div id="pr"><span class="ps">[<span class="uh">user@archlinux</span> ~]$</span><input id="in" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="terminal input"></div>
+</div>
+<div id="bar"><canvas id="scope"></canvas><div id="stat"></div></div>
+
+<script>
+/* ============ EDIT ME: your clickable presets ============
+   n = name, m = mode (bytebeat | signed | floatbeat | funcbeat),
+   r = sample rate in Hz, c = the code. */
+const PRESETS=[
+ {n:'sierpinski',m:'bytebeat',r:8000,c:'t||(N=[[[55,4],[50,4],[51,4],[48,4]],[[50,2],[51,2],[50,2],[48,2],[50,2],[46,2],[45,2],[43,2]],[[55,4],[50,4],[51,4],[48,4]],[[50,2],[51,2],[50,2],[48,2],[50,4],[54,2],[50,2]],[[55,4],[58,4],[57,4],[60,4]],[[58,6],[57,10]],[[55,4],[58,4],[57,4],[62,4]],[[58,6],[57,6],[54,2],[50,2]],[[55,2],[55,2],[58,2],[58,2],[57,2],[57,2],[60,2],[60,2]],[[58,2],[58,2],[58,2],[57,2],[57,2],[57,2],[57,2],[57,2]],[[55,2],[55,2],[58,2],[58,2],[57,2],[57,2],[62,2],[62,2]],[[54,2],[57,2],[58,2],[60,2],[57,4],[50,4]]],P=[],A=[],N.map(r=>r.map(([m,l])=>{for(k=0;k<l;k++)P.push(m),A.push(k)})),Fq=m=>440*2**((m-69)/12),sq=(n,m)=>n*Fq(m)/8000%1<.5?1:-1,K="10000001101000101000000100100010",Y="00001000000010000011010010001001"), T=t%409600,B=T/12800|0,w=T%12800,s=w/800|0,v=w%800, i=(B>>3==2?4+(B&7):B&3)*16+s,j=(4+(B&7))*16+s, R=[43,38,39,36][B&3],u=w%3200,p=(B&3)==3?16:0,e=w%1600, o=sq(n=A[i]*800+v,P[i])*34*(1-n/12000) +(B>23)*sq(b=A[j]*800+v,P[j])*24*(1-b/12000) +(sq(u,R)+sq(u,R+12))*12*(1-u/3200)+(K[p+s]=="1")*(((5*w&2047)*(800-v)/800&128)-64)*(800-v)/1280+(Y[p+s]=="1")*(((w*13&w*13>>8)&255)-128)*(800-v)/7200+(s>>1==2||s>>1==6||(s>>1==7&&B&1))*(((14*e*e^e)&255)-128)*(1600-e)/6800, max(0,min(255,128+o))|0'},
+ {n:'the 42 melody',m:'bytebeat',r:8000,c:'t*(42&t>>10)'},
+ {n:'sierpinski harmony',m:'bytebeat',r:8000,c:'(t&t>>12)*(t>>4|t>>8)'},
+ {n:'two-voice chiptune',m:'bytebeat',r:8000,c:'(t*5&t>>7)|(t*3&t>>10)'},
+ {n:'rising climb',m:'bytebeat',r:8000,c:'t*(t>>5|t>>8)>>(t>>16)'},
+ {n:'signed square',m:'signed',r:8000,c:'(t*(t>>10&7)&64)-32'},
+ {n:'sine arp',m:'floatbeat',r:32000,c:'sin(t/32000*2*PI*220*(1+(t>>13&3)/4))*.5'},
+ {n:'plucked funcbeat',m:'funcbeat',r:44100,c:'return t=>sin(t*2*PI*220*(1+(t*4|0)%4/2))*.4*(1-t*4%1)'}
+];
+/* ========================================================= */
+
+const $=s=>document.querySelector(s);
+const log=$('#log'),inp=$('#in'),term=$('#term'),stat=$('#stat'),cv=$('#scope');
+const DEF={bytebeat:8000,signed:8000,floatbeat:32000,funcbeat:44100};
+const st={mode:'bytebeat',rate:8000,vol:.5,code:'',fn:null,playing:false,tf:0,err:null};
+let ctx,node,gain,an,hist=[],hi=0;
+
+function scrollDown(){term.scrollTop=term.scrollHeight}
+function out(txt,cls){const d=document.createElement('div');d.className='ln '+(cls||'');d.textContent=txt;log.appendChild(d);scrollDown();return d}
+function echo(cmd){const d=document.createElement('div');d.className='ln';d.innerHTML='<span class="ps">[<span class="uh">user@archlinux</span> ~]$</span> ';d.append(cmd);log.appendChild(d)}
+
+function compile(code,mode){
+  if(mode==='funcbeat'){
+    const body=/\breturn\b/.test(code)?code:'return '+code;
+    const g=new Function('sr','with(Math){'+body+'\n}')(st.rate);
+    if(typeof g!=='function')throw new Error('funcbeat code must return a function of t (seconds)');
+    g(0,st.rate);return g;
+  }
+  const f=new Function('t','with(Math){return ('+code+'\n)}');
+  f(0);return f;
+}
+
+function fill(e){
+  const o=e.outputBuffer.getChannelData(0);
+  if(!st.playing||!st.fn){o.fill(0);return}
+  const step=st.rate/ctx.sampleRate,f=st.fn,m=st.mode,r=st.rate;
+  try{
+    for(let i=0;i<o.length;i++){
+      const t=st.tf|0;let v;
+      if(m==='bytebeat')v=((f(t)&255)-128)/128;
+      else if(m==='signed')v=(((f(t)+128)&255)-128)/128;
+      else if(m==='floatbeat')v=+f(t);
+      else v=+f(st.tf/r,r);
+      o[i]=v!==v?0:v>1?1:v<-1?-1:v;
+      st.tf+=step;
+    }
+  }catch(err){o.fill(0);st.err=err}
+}
+
+function ensure(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    gain=ctx.createGain();an=ctx.createAnalyser();an.fftSize=1024;
+    node=ctx.createScriptProcessor(2048,0,1);node.onaudioprocess=fill;
+    node.connect(gain);gain.connect(an);an.connect(ctx.destination);
+  }
+  gain.gain.value=st.vol*.6;
+  return ctx.resume();
+}
+
+function setCode(code,run=true){
+  try{
+    st.fn=compile(code,st.mode);st.code=code;st.err=null;st.tf=0;
+    out('loaded ['+st.mode+' @ '+st.rate+'Hz]: '+code,'dim');
+    if(run)play();
+  }catch(e){out('error: '+e.message,'err')}
+}
+function play(){
+  if(!st.fn){out('nothing loaded. type some code or run: ls','err');return}
+  ensure();st.playing=true;st.err=null;out('playing','ok');
+}
+function stop(){st.playing=false;out('stopped','dim')}
+
+function loadPreset(i){
+  const p=PRESETS[i];if(!p){out('no preset '+(i+1)+'. run: ls','err');return}
+  st.mode=p.m;st.rate=p.r;inp.value=p.c;
+  setCode(p.c);
+}
+
+function ls(){
+  out('presets (click one to play it):','dim');
+  PRESETS.forEach((p,i)=>{
+    const d=document.createElement('div');d.className='ln pre';d.tabIndex=0;
+    d.innerHTML='<span class="n"></span> <span class="c"></span> <span class="dim"></span>';
+    d.children[0].textContent='['+(i+1)+']';d.children[1].textContent=p.c;
+    d.children[2].textContent='# '+p.n+' ('+p.m+', '+p.r+'Hz)';
+    const go=()=>{echo('load '+(i+1));loadPreset(i);inp.focus()};
+    d.onclick=go;d.onkeydown=e=>{if(e.key==='Enter')go()};
+    log.appendChild(d);
+  });
+  scrollDown();
+}
+
+const LOGO=String.raw`      /\          user@archlinux
+     /  \         --------------
+    /\   \        OS: Arch Linux
+   /      \       Sh: bytebeater-sh
+  /   ,,   \      Audio: WebAudio
+ /   |  |  -\     Modes: 4
+/_-''    ''-_\    Help: type help`;
+function neofetch(){const d=out(LOGO,'logo');}
+
+function run(line){
+  line=line.trim();if(!line)return;
+  echo(line);hist.push(line);hi=hist.length;
+  const sp=line.indexOf(' '),c=sp<0?line:line.slice(0,sp),a=sp<0?'':line.slice(sp+1).trim();
+  switch(c){
+    case'help':
+      out('ls              list clickable presets\nload N          load preset N\nplay [code]     play (optionally set new code first)\nstop            stop sound\nmode [name]     bytebeat | signed | floatbeat | funcbeat\nrate [hz]       sample rate (e.g. 8000, 11025, 44100)\nvol [0-100]     volume\nshow            current settings and code\nclear           clear the screen\nneofetch        show the logo\n\nanything else is treated as code. t is the sample counter,\nMath functions (sin, cos, abs, PI...) are available.\nfuncbeat: return t=>... where t is in seconds.');break;
+    case'ls':ls();break;
+    case'load':loadPreset((parseInt(a)||0)-1);break;
+    case'play':if(a)setCode(a);else play();break;
+    case'stop':stop();break;
+    case'mode':
+      if(!a){out('mode: '+st.mode);break}
+      if(!DEF[a]){out('unknown mode. use: bytebeat, signed, floatbeat, funcbeat','err');break}
+      st.mode=a;st.rate=DEF[a];out('mode '+a+' @ '+st.rate+'Hz','dim');
+      if(st.code)setCode(st.code,st.playing);break;
+    case'rate':{
+      const n=parseInt(a);
+      if(!n||n<100||n>192000){out('rate: '+st.rate+'Hz (usage: rate 8000)',a?'err':'');break}
+      st.rate=n;out('rate '+n+'Hz','dim');
+      if(st.mode==='funcbeat'&&st.code)setCode(st.code,st.playing);break}
+    case'vol':{
+      const n=parseInt(a);
+      if(isNaN(n)){out('vol: '+Math.round(st.vol*100)+'%');break}
+      st.vol=Math.max(0,Math.min(100,n))/100;if(gain)gain.gain.value=st.vol*.6;out('vol '+Math.round(st.vol*100)+'%','dim');break}
+    case'show':out('mode: '+st.mode+'\nrate: '+st.rate+'Hz\nvol:  '+Math.round(st.vol*100)+'%\ncode: '+(st.code||'(none)'));break;
+    case'clear':log.textContent='';break;
+    case'neofetch':neofetch();break;
+    default:setCode(line);
+  }
+  scrollDown();
+}
+
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){const v=inp.value;inp.value='';run(v)}
+  else if(e.key==='ArrowUp'){if(hi>0){hi--;inp.value=hist[hi];e.preventDefault()}}
+  else if(e.key==='ArrowDown'){if(hi<hist.length-1){hi++;inp.value=hist[hi]}else{hi=hist.length;inp.value=''}e.preventDefault()}
+});
+term.addEventListener('click',()=>{if(!String(getSelection()))inp.focus()});
+
+function frame(){
+  if(st.err){out('runtime error: '+st.err.message,'err');st.err=null;st.playing=false}
+  stat.innerHTML=(st.playing?'<b>▶ playing</b>':'■ stopped')+'  '+st.mode+'  '+st.rate+'Hz  vol '+Math.round(st.vol*100)+'%  t='+(st.tf|0);
+  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  g.strokeStyle=st.playing?'#1793d1':'#2a2a2a';g.lineWidth=1.5;g.beginPath();
+  if(an&&st.playing){
+    const b=new Uint8Array(an.fftSize);an.getByteTimeDomainData(b);
+    for(let i=0;i<b.length;i++){const x=i/(b.length-1)*w,y=b[i]/255*h;i?g.lineTo(x,y):g.moveTo(x,y)}
+  }else{g.moveTo(0,h/2);g.lineTo(w,h/2)}
+  g.stroke();
+  requestAnimationFrame(frame);
+}
+
+neofetch();ls();inp.focus();frame();
+</script>
+</body>
+</html>
