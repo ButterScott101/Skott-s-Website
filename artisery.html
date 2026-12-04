@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>"Art."</title>
+    <link rel="stylesheet" href="fuck.css">
+</head>
+<body>
+
+    <div class="scrolling-bar">
+    <div class="bar-text">
+        WELCOME TO XYZ. A PROJECT BY YOUR'S TRULY, SKOTT. THIS WEBSITE IS STILL ON VERSION 1.4 SO SIT TIGHT, STAY LOW, AND DONT COMPLAIN OR ILL SHOVE MY BOOT UP YOUR ASS. ALSO A HEADS UP, I DO NOT IDENTIFY AS A SHARK, THATS JUST THE NAME OF THE SITE CUZ I LIKED SHARKS LOLOLOLOLOLOLOL
+    </div>
+
+    <div class="layout-container">
+
+    <aside class="sidebar">
+        <h2>LINKS !!!!</h2>
+        <a href="index.html" class="HOMEPAGE">HOMEPAGE</a>
+        <a href="/aboutme.html" class="HOMEPAGE">ABOUT ME</a>
+        <a href="music.html" class="HOMEPAGE">MUSIC</a>
+        <a href="artisery.html" class="HOMEPAGE">"ART"</a>
+        <a href="index.html" class="HOMEPAGE">BLOGS</a>
+        <a href="#" id="mystery-btn" class="HOMEPAGE">???</a>
+        <a href="labyrinth.html" class="HOMEPAGE">GAME</a>
+        <a href="trolled.html" class="HOMEPAGE">18+ ART</a>
+
+    </aside>
+    <audio id="overworldly" src="/audio/stuck.mp3" preload="auto" loop ></audio>
+
+    <main class="main-content">
+        <h2>Welcome to the art gallery. This is "art" i have made lol.</h2>
+        <div class="gallery">
+        <a target="_blank" href="images/rivercitymayhem.png">
+            <img src="images/rivercitymayhem.png" alt="rivercity">
+        </a>
+        <div class="description">Alexan Vs Skott</div>
+    </div>
+
+    <div class="gallery">
+        <a target="_blank" href="images/SHARKKKK.png">
+            <img src="images/SHARKKKK.png" alt="sharky">
+        </a>
+        <div class="description">SHARKY!!!!</div>
+    </div>
+
+    <div class="gallery">
+        <a target="_blank" href="images/white people when.PNG">
+            <img src="images/white people when.PNG" alt="crow with a knife and bloodshot eyes">
+        </a>
+        <div class="description">white people when</div>
+    </div>
+
+    <div class="gallery">
+        <a target="_blank" href="images/sharkrolex.png">
+            <img src="images/sharkrolex.png" alt="skott the shark but with a fake rolex watch">
+        </a>
+        <div class="description">dude check out my new <br>
+        rolex watch</div>
+    </div>
+    
+    <div class="gallery">
+        <a target="_blank" href="images/alexan ref water.png">
+            <img src="images/alexan ref water.png" alt="alexan reference image">
+        </a>
+        <div class="description">corny ass alexan ref</div>
+    </div>
+
+    <div class="gallery">
+        <a target="_blank" href="images/dieofdeath.PNG">
+            <img src="images/dieofdeath.PNG" alt="killdroid telling a civilian they're fucked.">
+        </a>
+        <div class="description">die of def</div>
+    </div>
+
+
+    <script>
+            function playSound() {
+        const sound =
+        document.getElementById("clickSound");
+
+        sound.currentTime = 0;
+        sound.play();
+    }
+
+    document.getElementById('mystery-btn').addEventListener('click', function(event) {
+        event.preventDefault();
+
+        const audio = document.getElementById('overworldly');
+        if (audio) {
+            audio.play().catch(err => console.log("Audio play blocked:", err))
+        }
+
+        document.body.innerHTML = '';
+        document.body.style.backgroundColor = 'black';
+
+        if (audio) {
+        document.body.appendChild(audio);
+        }
+    });
+
+    </script>
+
+    </main>
+
+</body>
+</html>
