@@ -1,4 +1,6 @@
 /* page bg yea */
+* { box-sizing: border-box; }
+
 body {
   background-color: #000000;
   background-image: url("/images/.gif");
@@ -40,18 +42,18 @@ h1 {
 .main-content {
     display: flex;
     flex: 1;
-    flex-wrap: wrap;          /* Forces boxes to wrap underneath instead of cutting off when zoomed */
-    justify-content: center;  /* Centers the boxes nicely in the container */
-    align-items: flex-start;  /* Keeps each green border tight around its own image height */
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
     gap: 10px;
     align-content: flex-start;
     box-sizing: border-box;
     min-width: 0; 
-    background-image: url("images/disco.gif")            /* Prevents .main-content from overflowing next to a sidebar */
+    background-image: url("images/disco.gif")
 }
 
 .main-content h2 {
-    width: 100%;              /* Keeps your heading across the full top row above the boxes */
+    width: 100%;
     box-sizing: border-box;
 }
 
@@ -174,3 +176,27 @@ a:hover { color: #7fe699; }
     height: auto;
 }
 
+@media (max-width: 700px) {
+  body { font-size: large; }
+
+  .layout-container { flex-direction: column; }
+
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 3px solid #000000;
+    padding: 12px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar h2 { width: 100%; margin: 0; }
+
+  .HOMEPAGE {
+    flex: 1 1 130px;
+    width: auto;
+    margin: 0;
+  }
+}
